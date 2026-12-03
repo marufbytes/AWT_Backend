@@ -19,15 +19,26 @@ import { ReferralModule } from './referral/referral.module';
     ConfigModule.forRoot({
       isGlobal: true,
     }),
-    TypeOrmModule.forRoot({
-      type: "postgres",
-      host: "localhost",
-      port: 5432,
-      username: "postgres",
-      password:'1234',
-      database: "internnova_db",
-      autoLoadEntities: true,
-      synchronize: true,
+    TypeOrmModule.forRootAsync({
+      useFactory: () =>
+        process.env.DATABASE_URL
+          ? {
+              type: 'postgres',
+              url: process.env.DATABASE_URL,
+              autoLoadEntities: true,
+              synchronize: true,
+              ssl: { rejectUnauthorized: false },
+            }
+          : {
+              type: 'postgres',
+              host: 'localhost',
+              port: 5432,
+              username: 'postgres',
+              password: '1234',
+              database: 'internnova_db',
+              autoLoadEntities: true,
+              synchronize: true,
+            },
     }),
     UsersModule,
     ResumeModule,
